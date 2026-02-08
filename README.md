@@ -36,6 +36,48 @@ mvn spring-boot:run -Dspring-boot.run.profiles=h2
 
 The API starts on **http://localhost:8080**.
 
+## Authentication (JWT)
+
+This API uses **JWT (JSON Web Token)** authentication. All endpoints except `/api/auth/**` require a valid token.
+
+### Configuration
+
+Set these in `application.properties`:
+
+```properties
+jwt.secret=changeme-replace-with-a-long-random-secret-key-at-least-32-chars
+jwt.expiration=86400000   # Token expiry in milliseconds (default: 24 hours)
+```
+
+### Register a new user
+
+```bash
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username": "testuser", "password": "secret123", "email": "test@example.com"}'
+```
+
+Response: `{"token": "eyJhbGci...", "message": "User registered successfully"}`
+
+### Login
+
+```bash
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "testuser", "password": "secret123"}'
+```
+
+Response: `{"token": "eyJhbGci..."}`
+
+### Use the token on protected routes
+
+```bash
+curl http://localhost:8080/api/{endpoint} \
+  -H "Authorization: Bearer <your-token-here>"
+```
+
+Without a valid token you will receive a **401 Unauthorized** response.
+
 ## Endpoints
 
 ### Customer
